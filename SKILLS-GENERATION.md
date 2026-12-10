@@ -156,7 +156,7 @@ Each reference file should:
 - Use demo pages to illustrate patterns such as chat streams, grids, horizontal scrolling, stress-tested append flows, and semantic tables.
 - Never reference repository-local files outside the published package from `SKILL.md` or `references/*.md`.
 - In shipped skill files, only link to other shipped skill files or stable external package URLs.
-- If the repo documents AI-agent consumption with `skills-npm`, keep that guidance in the VitePress docs, not in the shipped skill files.
+- If the repo documents AI-agent consumption with `skills sync`, keep that guidance in the VitePress docs, not in the shipped skill files.
 - Do not generate or update `agents/openai.yaml` for this workflow.
 
 ## Generation workflow
@@ -276,4 +276,4 @@ Then:
 - There is no dedicated generation script in this repository yet.
 - Generation is currently a documented manual process with reproducible inspection commands.
 - `packages/demo` exists as an example application and validation aid, not as a primary skill output target.
-- To make shipped skills consumable through `skills-npm`, the published `vue-virtual-scroller` package must include the `skills/` directory in its packaged files.
+- To make shipped skills consumable through `skills sync`, the published `vue-virtual-scroller` package must include the `skills/` directory in its packaged files.
