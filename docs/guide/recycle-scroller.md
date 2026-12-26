@@ -405,6 +405,10 @@ The default value is `200`.
 <RecycleScroller :buffer="200" />
 ```
 
+If you see gaps during fast scrolling, try increasing `buffer` in small steps to render upcoming items sooner. A larger buffer can keep more views active, which adds work when each item is expensive to render.
+
+Use the **Buffer** slider in the [RecycleScroller demo](../demos/recycle-scroller) to compare values, then choose the smallest value that scrolls smoothly with your own items.
+
 ## Conditional virtualization with `enabled`
 
 Set `:enabled="false"` when the scroller call site is stable but you only want
