@@ -40,6 +40,24 @@ for (const mode of ['delayed', 'pending-update']) {
   })
 }
 
+test('a cached row returning to an unchanged element gets its current size', async ({ page }) => {
+  await page.goto('/dynamic-pipeline.html?roundtrip=control')
+  const measurement = () => page.evaluate(() => (window as any).measurementRoundtrip())
+  await expect.poll(measurement).toEqual({ size: 73, offset: 73, nativeHeight: 73 })
+
+  await page.evaluate(() => (window as any).measurementRebind('tail', 91))
+  await expect.poll(measurement).toEqual({ size: 91, offset: 73, nativeHeight: 91 })
+
+  // Let the tail's observer delivery finish. Alpha grew while offscreen,
+  // so switching back to it won't change the element's height.
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    ;(window as any).measurementRebind('alpha', 91)
+  })
+  await expect.poll(measurement).toEqual({ size: 91, offset: 91, nativeHeight: 91 })
+})
+
 /** Real browser geometry validates both recycler consumers and independent owners. */
 test('public size batches, same-key replacement and disposed owner preserve geometry', async ({ page }) => {
   const errors: string[] = []
