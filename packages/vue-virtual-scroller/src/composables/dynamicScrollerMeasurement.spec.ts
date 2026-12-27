@@ -173,7 +173,7 @@ describe('dynamicScrollerMeasurement', () => {
     controller.mount()
     await nextTick()
 
-    expect(observe).toHaveBeenCalledWith(element)
+    expect(observe).toHaveBeenCalledWith(element, { box: 'border-box' })
     expect((element as any).$_vs_id).toBe('alpha')
 
     ;(element as any).$_vs_onResize('alpha', 120, 72)

@@ -74,6 +74,23 @@ test('dynamic scroller demo smoke', async ({ page }) => {
   })
 })
 
+test('dynamic scroller tracks padding changes with unchanged row content', async ({ page }) => {
+  await page.goto('/demos/dynamic-scroller')
+  await waitForSettle(page)
+  await waitForContiguousVisibleRows(page)
+
+  const row = page.locator('[data-row-id="1"]')
+  await row.evaluate((el) => {
+    el.style.paddingBottom = '40px'
+  })
+  await waitForContiguousVisibleRows(page)
+
+  await row.evaluate((el) => {
+    el.style.paddingBottom = ''
+  })
+  await waitForContiguousVisibleRows(page)
+})
+
 test('dynamic scroller demo keeps visible rows contiguous after fast scrolling', async ({ browserName, page }) => {
   test.skip(browserName !== 'chromium')
 

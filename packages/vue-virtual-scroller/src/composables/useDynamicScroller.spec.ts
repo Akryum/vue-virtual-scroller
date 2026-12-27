@@ -1242,6 +1242,31 @@ describe('useDynamicScroller', () => {
     wrapper.unmount()
   })
 
+  it('remeasures observed rows after clearing the cache without a resize', async () => {
+    ;(globalThis as any).ResizeObserver = class {
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
+    }
+
+    const item = { id: 'row-1', text: 'Alpha' }
+    const { wrapper, vm } = mountHarness([item])
+    const el = createMeasuredElement(120)
+    vm.vDynamicScrollerItem.mounted(el, {
+      value: { view: createDynamicView(item) },
+    } as any)
+    await nextTick()
+    expect(vm.getItemSize(item)).toBe(120)
+
+    vm.forceUpdate(true)
+    await nextTick()
+    await nextTick()
+    expect(vm.getItemSize(item)).toBe(120)
+
+    vm.vDynamicScrollerItem.unmounted(el)
+    wrapper.unmount()
+  })
+
   it('updates measured sizes from ResizeObserver entries when available', async () => {
     let resizeObserverCallback: ResizeObserverCallback | undefined
 
@@ -1272,7 +1297,7 @@ describe('useDynamicScroller', () => {
     } as any)
 
     expect(vm.resizeObserver).toBeInstanceOf(FakeResizeObserver)
-    expect((vm.resizeObserver as FakeResizeObserver).observe).toHaveBeenCalledWith(el)
+    expect((vm.resizeObserver as FakeResizeObserver).observe).toHaveBeenCalledWith(el, { box: 'border-box' })
 
     resizeObserverCallback?.([{
       target: el,

@@ -230,7 +230,8 @@ export function createDynamicScrollerItemController(
     const elValue = toValue(el)
     if (!elValue)
       return
-    context.resizeObserver.observe(elValue)
+    // Match the offset dimensions used for the initial measurement.
+    context.resizeObserver.observe(elValue, { box: 'border-box' })
     ;(elValue as any).$_vs_id = id.value
     _sizeObserved = true
     bindResizeCallback(elValue)
@@ -265,6 +266,15 @@ export function createDynamicScrollerItemController(
   }
 
   warnDeprecatedSizeDependencies(toValue(options).sizeDependencies)
+
+  if (context.resizeObserver) {
+    // Clearing the size cache doesn't resize mounted rows, so the observer
+    // won't report their unchanged dimensions again.
+    _cleanupStops.push(watch(() => context.vscrollData.sizes, () => {
+      if (_sizeObserved && !size.value)
+        updateSize()
+    }))
+  }
 
   _cleanupStops.push(watch(() => toValue(options).watchData, () => {
     updateWatchData()
