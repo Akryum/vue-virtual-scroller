@@ -41,6 +41,10 @@ const Row = defineComponent({
 Object.assign(window, {
   /** Application activation after the initial queue has already drained. */
   measurementActivate: () => { options.active = true },
+  measurementRebind: (id: string, pixels: number) => {
+    options.item = { id }
+    height.value = pixels
+  },
   /** Keep an existing size while a legitimate new measurement is pending. */
   measurementPauseUpdate: async () => {
     height.value = 91
@@ -49,7 +53,7 @@ Object.assign(window, {
     options.active = false
   },
   measurementRoundtrip: () => ({
-    size: state.getItemSize({ id: 'alpha' }),
+    size: state.getItemSize(options.item),
     offset: state.getItemOffset(1),
     nativeHeight: rowElement?.offsetHeight,
   }),

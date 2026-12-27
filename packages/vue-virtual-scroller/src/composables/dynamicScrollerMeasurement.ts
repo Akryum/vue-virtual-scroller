@@ -316,8 +316,11 @@ export function createDynamicScrollerItemController(
 
     clearUndefinedState(value)
 
-    if (_sizeObserved) {
-      context.vscrollData.sizes[value] = newSize
+    if (_sizeObserved && finalActive.value) {
+      // The cached item may have changed offscreen. Request a fresh observation
+      // even if the recycled element has the same dimensions as before.
+      unobserveSize()
+      observeSize()
     }
   }))
 
